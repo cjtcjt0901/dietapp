@@ -1,0 +1,1211 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SG Couple Health Dashboard</title>
+  <style>
+    :root {
+      --bg: #f5f7fb;
+      --card: #ffffff;
+      --text: #18212f;
+      --muted: #6b7280;
+      --primary: #0f766e;
+      --primary-2: #14b8a6;
+      --accent: #f59e0b;
+      --danger: #dc2626;
+      --border: #e5e7eb;
+      --shadow: 0 12px 30px rgba(15, 23, 42, 0.08);
+      --radius: 18px;
+      --link: #0f766e;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Noto Sans SC", "Microsoft YaHei", sans-serif;
+      color: var(--text);
+      background: linear-gradient(180deg, #ecfeff 0%, var(--bg) 220px);
+    }
+    a { color: var(--link); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .container { width: min(1200px, calc(100% - 24px)); margin: 24px auto 40px; }
+    .hero {
+      background: linear-gradient(135deg, var(--primary), var(--primary-2));
+      color: #fff; border-radius: 28px; padding: 28px; box-shadow: var(--shadow);
+      display: grid; grid-template-columns: 1.4fr 1fr; gap: 18px; align-items: center;
+    }
+    .hero h1 { margin: 0 0 10px; font-size: clamp(28px, 4vw, 42px); line-height: 1.08; }
+    .hero p { margin: 0; color: rgba(255,255,255,0.92); line-height: 1.7; }
+    .hero-badges { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+    .badge {
+      background: rgba(255,255,255,0.14); border: 1px solid rgba(255,255,255,0.18);
+      padding: 8px 12px; border-radius: 999px; font-size: 13px;
+    }
+    .hero-side {
+      background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.18);
+      border-radius: 24px; padding: 18px;
+    }
+    .hero-side h3 { margin: 0 0 12px; font-size: 18px; }
+    .hero-side ul { margin: 0; padding-left: 18px; line-height: 1.8; }
+    .grid { display: grid; grid-template-columns: repeat(12, 1fr); gap: 18px; margin-top: 18px; }
+    .card {
+      background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
+      box-shadow: var(--shadow); padding: 18px;
+    }
+    .span-4 { grid-column: span 4; }
+    .span-5 { grid-column: span 5; }
+    .span-6 { grid-column: span 6; }
+    .span-7 { grid-column: span 7; }
+    .span-8 { grid-column: span 8; }
+    .span-12 { grid-column: span 12; }
+    h2 { margin: 0 0 12px; font-size: 20px; }
+    .sub { color: var(--muted); font-size: 13px; line-height: 1.6; margin-bottom: 14px; }
+    .form-grid, .form-grid-3, .form-grid-4 { display: grid; gap: 12px; }
+    .form-grid { grid-template-columns: repeat(2, 1fr); }
+    .form-grid-3 { grid-template-columns: repeat(3, 1fr); }
+    .form-grid-4 { grid-template-columns: repeat(4, 1fr); }
+    label { display: block; font-size: 13px; color: var(--muted); margin-bottom: 6px; }
+    input, select, button {
+      width: 100%; border: 1px solid var(--border); border-radius: 12px;
+      padding: 11px 12px; font-size: 14px; background: #fff;
+    }
+    button {
+      border: none; background: var(--primary); color: #fff; font-weight: 700;
+      cursor: pointer; transition: .18s ease;
+    }
+    button:hover { transform: translateY(-1px); opacity: .96; }
+    .btn-secondary { background: #e5e7eb; color: #111827; }
+    .btn-accent { background: var(--accent); color: #111827; }
+    .btn-danger { background: var(--danger); }
+    .metrics { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+    .metric {
+      background: #f8fafc; border: 1px solid var(--border); border-radius: 16px;
+      padding: 14px; min-height: 108px;
+    }
+    .metric .label { font-size: 12px; color: var(--muted); margin-bottom: 8px; }
+    .metric .value { font-size: 28px; line-height: 1; font-weight: 800; }
+    .metric .small { font-size: 12px; color: var(--muted); margin-top: 8px; line-height: 1.5; }
+    .dashboard-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px; }
+    .dashboard-grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
+    .dashboard-card {
+      padding: 18px; border-radius: 18px; border: 1px solid var(--border);
+      background: linear-gradient(180deg, #ffffff, #f8fafc);
+    }
+    .dashboard-card .title { font-size: 13px; color: var(--muted); margin-bottom: 10px; }
+    .dashboard-card .number { font-size: 34px; font-weight: 800; line-height: 1; }
+    .dashboard-card .desc { margin-top: 10px; color: var(--muted); font-size: 12px; line-height: 1.6; }
+    .status { margin-top: 12px; padding: 12px 14px; border-radius: 12px; font-size: 13px; font-weight: 700; }
+    .status.good { background: #dcfce7; color: #166534; }
+    .status.warn { background: #fef3c7; color: #92400e; }
+    .status.bad { background: #fee2e2; color: #991b1b; }
+    .progress-wrap { margin-top: 10px; }
+    .progress { width: 100%; height: 14px; border-radius: 999px; background: #e5e7eb; overflow: hidden; }
+    .progress-bar {
+      height: 100%; width: 0%; background: linear-gradient(90deg, var(--primary-2), var(--primary));
+      transition: width .25s ease;
+    }
+    .helper, .small, .muted { color: var(--muted); font-size: 12px; line-height: 1.6; }
+    .food-toolbar { display: grid; grid-template-columns: 1.3fr 1fr 1fr auto; gap: 12px; margin-bottom: 14px; }
+    .food-panel.hidden { display: none; }
+    .food-list { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; max-height: 620px; overflow: auto; padding-right: 4px; }
+    .food-item { border: 1px solid var(--border); border-radius: 16px; padding: 14px; background: #fcfffe; }
+    .food-item h4 { margin: 0 0 8px; font-size: 16px; }
+    .food-meta { font-size: 12px; line-height: 1.6; color: var(--muted); margin-bottom: 10px; }
+    .pill {
+      display: inline-block; margin-right: 6px; margin-bottom: 6px; padding: 5px 10px;
+      border-radius: 999px; background: #ccfbf1; color: var(--primary); font-size: 12px; font-weight: 700;
+    }
+    .today-log { display: flex; flex-direction: column; gap: 10px; max-height: 460px; overflow: auto; padding-right: 4px; }
+    .log-item {
+      border: 1px solid var(--border); border-radius: 14px; padding: 12px; display: flex;
+      justify-content: space-between; gap: 10px; align-items: center; background: #fafafa;
+    }
+    .log-main { flex: 1; }
+    .action-row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 14px; }
+    .action-row > button { width: auto; padding: 11px 16px; }
+    .healthkit-box { border: 1px dashed #9ca3af; border-radius: 16px; padding: 16px; background: #fafafa; }
+    .inline-highlight { color: var(--primary); font-weight: 700; }
+    .source-box {
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      background: #f8fafc;
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+    .resource-links {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 10px;
+    }
+    .resource-links a {
+      display: inline-block;
+      padding: 8px 12px;
+      border-radius: 999px;
+      background: #e6fffb;
+      border: 1px solid #bdeee8;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .food-match-box {
+      margin-top: 8px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      font-size: 12px;
+      line-height: 1.6;
+    }
+    .food-match-box strong { color: var(--primary); }
+    .upload-box {
+      border: 1px dashed #9ca3af;
+      border-radius: 16px;
+      padding: 16px;
+      background: #fafafa;
+    }
+    .upload-preview {
+      margin-top: 14px;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 12px;
+      background: #fff;
+    }
+    .upload-preview img {
+      max-width: 100%;
+      max-height: 320px;
+      display: block;
+      border-radius: 12px;
+      margin-top: 10px;
+    }
+    .upload-result-link {
+      word-break: break-all;
+      display: inline-block;
+      margin-top: 8px;
+      font-size: 12px;
+    }
+    @media (max-width: 1000px) {
+      .hero, .metrics, .dashboard-grid, .dashboard-grid-2, .food-toolbar, .form-grid, .form-grid-3, .form-grid-4 { grid-template-columns: 1fr; }
+      .food-list { grid-template-columns: 1fr; }
+      .span-4, .span-5, .span-6, .span-7, .span-8 { grid-column: span 12; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <section class="hero">
+      <div>
+        <h1>SG Couple Health Dashboard</h1>
+        <p>面向新加坡生活场景的双人健康管理网页。你和另一位使用者都可以分别设定身高、体重、目标体重，记录每日热量、步数与喝水量，并用 dashboard 一眼看清双方今天是否超标、是否在朝目标前进。</p>
+        <div class="hero-badges">
+          <span class="badge">Singapore context</span>
+          <span class="badge">Dashboard view</span>
+          <span class="badge">Calorie tracker</span>
+          <span class="badge">Weight target planner</span>
+          <span class="badge">2-person flexible mode</span>
+          <span class="badge">Firebase image upload</span>
+        </div>
+      </div>
+      <div class="hero-side">
+        <h3>当前版本重点</h3>
+        <ul>
+          <li>输入食物名自动匹配热量</li>
+          <li>第二个人用户名可自定义</li>
+          <li>更完整的新加坡 / 东南亚食物库</li>
+          <li>可跳转线上营养数据库</li>
+          <li>双人切换与对比</li>
+          <li>已整合 Firebase 图片上传</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="grid">
+      <div class="card span-12">
+        <h2>Dashboard</h2>
+        <div class="action-row" style="margin-top:0;margin-bottom:12px;">
+          <button id="personBtnA" onclick="switchPerson('personA')">我</button>
+          <button class="btn-secondary" id="personBtnB" onclick="switchPerson('personB')">对象B</button>
+        </div>
+        <div class="sub">支持双人分别记录，也可以在下方直接看到双方今日对比。</div>
+        <div class="dashboard-grid">
+          <div class="dashboard-card">
+            <div class="title">当前查看对象</div>
+            <div class="number" id="dashPersonName" style="font-size:28px;">我</div>
+            <div class="desc">上方可切换不同使用者</div>
+          </div>
+          <div class="dashboard-card">
+            <div class="title">今日摄取</div>
+            <div class="number" id="dashConsumed">0</div>
+            <div class="desc">今日累计热量（kcal）</div>
+          </div>
+          <div class="dashboard-card">
+            <div class="title">目标热量</div>
+            <div class="number" id="dashTarget">--</div>
+            <div class="desc">按当前对象自动计算</div>
+          </div>
+          <div class="dashboard-card">
+            <div class="title">剩余热量</div>
+            <div class="number" id="dashRemaining">--</div>
+            <div class="desc">正数代表还可摄取</div>
+          </div>
+          <div class="dashboard-card">
+            <div class="title">目标状态</div>
+            <div class="number" id="dashGoalProgress">--</div>
+            <div class="desc">当前体重 vs 目标体重</div>
+          </div>
+        </div>
+        <div class="status warn" id="dashboardStatus">请先填写资料，Dashboard 才能完整计算。</div>
+
+        <div class="card" style="margin-top:14px;padding:14px;box-shadow:none;">
+          <div style="font-size:16px;font-weight:800;margin-bottom:10px;">双人对比</div>
+          <div class="dashboard-grid-2">
+            <div class="dashboard-card">
+              <div class="title" id="compareATitle">我</div>
+              <div class="number" id="compareAConsumed" style="font-size:28px;">0</div>
+              <div class="desc" id="compareAText">今日摄取 0 kcal</div>
+            </div>
+            <div class="dashboard-card">
+              <div class="title" id="compareBTitle">对象B</div>
+              <div class="number" id="compareBConsumed" style="font-size:28px;">0</div>
+              <div class="desc" id="compareBText">今日摄取 0 kcal</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card span-7">
+        <h2>个人资料与目标</h2>
+        <div class="sub">当前正在编辑：<span id="editingPersonLabel" class="inline-highlight">我</span>。两个人都可以自定义显示名字，并拥有独立资料、独立热量记录、独立步数与喝水数据。</div>
+        <div class="form-grid-4">
+          <div>
+            <label>显示名称</label>
+            <input type="text" id="displayName" placeholder="例如 我 / Hui Teng / 女朋友" />
+          </div>
+          <div>
+            <label>年龄</label>
+            <input type="number" id="age" min="10" max="100" placeholder="例如 27" />
+          </div>
+          <div>
+            <label>性别</label>
+            <select id="gender">
+              <option value="male">男</option>
+              <option value="female">女</option>
+            </select>
+          </div>
+          <div>
+            <label>活动水平</label>
+            <select id="activity">
+              <option value="1.2">久坐 / 很少运动</option>
+              <option value="1.375">轻量活动</option>
+              <option value="1.55" selected>中等活动</option>
+              <option value="1.725">高活动</option>
+              <option value="1.9">非常高活动</option>
+            </select>
+          </div>
+          <div>
+            <label>身高 (cm)</label>
+            <input type="number" id="height" min="100" max="230" placeholder="例如 175" />
+          </div>
+          <div>
+            <label>当前体重 (kg)</label>
+            <input type="number" id="weight" min="30" max="250" step="0.1" placeholder="例如 78.5" />
+          </div>
+          <div>
+            <label>目标体重 (kg)</label>
+            <input type="number" id="goalWeight" min="30" max="250" step="0.1" placeholder="例如 70" />
+          </div>
+          <div>
+            <label>目标速度</label>
+            <select id="goalMode">
+              <option value="gentle">温和</option>
+              <option value="standard" selected>标准</option>
+              <option value="aggressive">积极</option>
+            </select>
+          </div>
+          <div>
+            <label>每日步数目标</label>
+            <input type="number" id="stepGoal" min="1000" max="50000" step="500" placeholder="例如 8000" />
+          </div>
+          <div>
+            <label>每日喝水目标 (ml)</label>
+            <input type="number" id="waterGoal" min="500" max="6000" step="100" placeholder="例如 2500" />
+          </div>
+        </div>
+        <div class="action-row">
+          <button onclick="saveProfile()">保存资料并计算</button>
+          <button class="btn-secondary" onclick="loadSample()">载入双人示例</button>
+        </div>
+      </div>
+
+      <div class="card span-5">
+        <h2>身体数据</h2>
+        <div class="metrics">
+          <div class="metric">
+            <div class="label">BMI</div>
+            <div class="value" id="bmiValue">--</div>
+            <div class="small" id="bmiLabel">待计算</div>
+          </div>
+          <div class="metric">
+            <div class="label">BMR</div>
+            <div class="value" id="bmrValue">--</div>
+            <div class="small">基础代谢</div>
+          </div>
+          <div class="metric">
+            <div class="label">TDEE</div>
+            <div class="value" id="tdeeValue">--</div>
+            <div class="small">维持热量</div>
+          </div>
+          <div class="metric">
+            <div class="label">目标热量</div>
+            <div class="value" id="targetCalories">--</div>
+            <div class="small" id="goalTimeline">待计算</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card span-7">
+        <h2>每日热量追踪</h2>
+        <div class="sub">当前记录对象：<span id="recordingPersonLabel" class="inline-highlight">我</span>。输入食物名时会自动尝试匹配食物库并填入热量；也可以继续手动改热量。</div>
+
+        <div class="form-grid-3">
+          <div>
+            <label>食物名称</label>
+            <input
+              type="text"
+              id="manualFoodName"
+              list="foodSuggestions"
+              placeholder="例如 chicken rice / 海南鸡饭 / prata"
+              oninput="handleFoodNameInput()"
+            />
+            <datalist id="foodSuggestions"></datalist>
+          </div>
+          <div>
+            <label>热量 (kcal)</label>
+            <input type="number" id="manualCalories" min="0" step="1" placeholder="自动带出或手动输入" />
+          </div>
+          <div>
+            <label>&nbsp;</label>
+            <button onclick="addManualFood()">加入今日记录</button>
+          </div>
+        </div>
+
+        <div class="food-match-box" id="foodMatchInfo">
+          暂未匹配到食物库。你也可以手动输入热量。
+        </div>
+
+        <div class="progress-wrap">
+          <div class="helper">今日摄取 / 目标热量</div>
+          <div class="progress"><div class="progress-bar" id="calorieProgress"></div></div>
+          <div class="helper" id="calorieProgressText">0 / 0 kcal</div>
+        </div>
+
+        <div class="metrics" style="margin-top:14px;">
+          <div class="metric">
+            <div class="label">今日摄取</div>
+            <div class="value" id="consumedCalories">0</div>
+            <div class="small">kcal</div>
+          </div>
+          <div class="metric">
+            <div class="label">剩余可吃</div>
+            <div class="value" id="remainingCalories">0</div>
+            <div class="small">kcal</div>
+          </div>
+          <div class="metric">
+            <div class="label">步数</div>
+            <div class="value" id="stepsValue">0</div>
+            <div class="small" id="stepsHint">目标未设定</div>
+          </div>
+          <div class="metric">
+            <div class="label">喝水</div>
+            <div class="value" id="waterValue">0</div>
+            <div class="small" id="waterHint">ml</div>
+          </div>
+        </div>
+
+        <div class="status warn" id="calorieStatus">还没有今日饮食记录。</div>
+      </div>
+
+      <div class="card span-5">
+        <h2>今日记录</h2>
+        <div class="sub">当前显示对象：<span id="logPersonLabel" class="inline-highlight">我</span></div>
+        <div class="today-log" id="todayLog"></div>
+        <div class="action-row">
+          <button class="btn-secondary" onclick="addWater(250)">+250ml 喝水</button>
+          <button class="btn-secondary" onclick="addWater(500)">+500ml 喝水</button>
+          <button class="btn-secondary" onclick="setStepsPrompt()">记录步数</button>
+          <button class="btn-danger" onclick="clearTodayLog()">清空今日记录</button>
+        </div>
+      </div>
+
+      <div class="card span-12">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
+          <div>
+            <h2 style="margin-bottom:6px;">新加坡 / 东南亚常见食物热量库</h2>
+            <div class="sub" style="margin-bottom:0;">默认可隐藏，需要时再展开。两个人共用同一个食物库。食物库本身写死在网页里，不做额外离线存储；同时提供线上资源入口供你查更完整数据。</div>
+          </div>
+          <button class="btn-secondary" style="width:auto;padding:10px 16px;" onclick="toggleFoodLibrary()" id="toggleFoodBtn">展开食物库</button>
+        </div>
+
+        <div class="food-panel hidden" id="foodPanel" style="margin-top:16px;">
+          <div class="source-box">
+            <div style="font-weight:800;font-size:15px;">线上营养参考资源</div>
+            <div class="small" style="margin-top:6px;">
+              想查更完整的食物、饮料、包装食品、营养成分时，可以直接打开以下资源。
+            </div>
+            <div class="resource-links">
+              <a href="https://www.hpb.gov.sg/healthy-living/food-and-beverage/tools/" target="_blank" rel="noopener noreferrer">SG FoodID</a>
+              <a href="https://www.healthhub.sg/programmes/nutrition-hub/bmi-calorie-calculator" target="_blank" rel="noopener noreferrer">HealthHub Calorie Calculator</a>
+              <a href="https://www.healthhub.sg/programmes/nutrition-hub" target="_blank" rel="noopener noreferrer">Nutrition Hub</a>
+              <a href="https://www.healthhub.sg/programmes/nutrition-hub/nutri-grade-a-and-b-drinks" target="_blank" rel="noopener noreferrer">Nutri-Grade Drinks</a>
+            </div>
+          </div>
+
+          <div class="food-toolbar">
+            <input id="foodSearch" type="text" placeholder="搜索食物，例如 chicken rice / laksa / roti prata" oninput="renderFoods()" />
+            <select id="foodCategory" onchange="renderFoods()">
+              <option value="all">全部分类</option>
+              <option value="hawker">Hawker 主食</option>
+              <option value="drink">饮料</option>
+              <option value="snack">小吃 / 点心</option>
+              <option value="dessert">甜品</option>
+              <option value="breakfast">早餐</option>
+              <option value="protein">高蛋白 / 轻食</option>
+            </select>
+            <select id="foodSort" onchange="renderFoods()">
+              <option value="default">默认排序</option>
+              <option value="low">热量由低到高</option>
+              <option value="high">热量由高到低</option>
+            </select>
+            <button class="btn-accent" onclick="toggleFoodLibrary()">隐藏</button>
+          </div>
+          <div class="food-list" id="foodList"></div>
+        </div>
+      </div>
+
+      <div class="card span-12">
+        <h2>Firebase 图片上传</h2>
+        <div class="upload-box">
+          <div style="font-size:16px;font-weight:800;margin-bottom:8px;">上传饮食照片 / 体重截图 / 健康记录图片</div>
+          <div class="sub" style="margin-bottom:10px;">
+            已整合你的 Firebase Storage。选择图片后可直接上传，上传成功会返回可打开的图片链接。
+          </div>
+
+          <div class="form-grid-3">
+            <div>
+              <label>选择图片</label>
+              <input type="file" id="fileInput" accept="image/*" />
+            </div>
+            <div>
+              <label>上传目录备注（可空）</label>
+              <input type="text" id="uploadFolder" placeholder="例如 meals / weight / progress" />
+            </div>
+            <div>
+              <label>&nbsp;</label>
+              <button id="uploadBtn" type="button">上传到 Firebase</button>
+            </div>
+          </div>
+
+          <div class="status warn" id="uploadStatus">状态：尚未上传图片。</div>
+
+          <div class="upload-preview" id="uploadPreviewBox" style="display:none;">
+            <div style="font-weight:700;">上传结果</div>
+            <div id="result"></div>
+            <img id="uploadedImagePreview" alt="uploaded preview" />
+          </div>
+        </div>
+      </div>
+
+      <div class="card span-12">
+        <h2>Apple Health</h2>
+        <div class="healthkit-box">
+          <div style="font-size:16px;font-weight:800;margin-bottom:10px;">当前版本说明</div>
+          <div class="sub" style="margin-bottom:10px;">
+            <span class="inline-highlight">纯 HTML 网页不能直接读取或写入 Apple Health。</span>
+            Apple Health 的正式数据读写通常需要 iPhone / iPad 原生 App 使用 HealthKit 权限。
+          </div>
+          <div class="small">当前这个双人版本已经适合你后续接 Firebase / GitHub：</div>
+          <ul style="line-height:1.8;margin-top:8px;">
+            <li>双人数据已经分成 personA / personB 结构</li>
+            <li>后续很适合改成 room 共享模式</li>
+            <li>也适合接 Firebase 实时同步</li>
+            <li>现在已经先接好 Firebase Storage 图片上传</li>
+          </ul>
+          <div class="action-row">
+            <button class="btn-secondary" onclick="showAppleHealthInfo()">查看接入说明</button>
+          </div>
+          <div class="status warn" id="appleHealthStatus">状态：当前仅为网页版，未启用 Apple Health 直接同步。</div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const SOURCE_LINKS = {
+      sgfoodid: {
+        label: 'SG FoodID',
+        url: 'https://www.hpb.gov.sg/healthy-living/food-and-beverage/tools/'
+      },
+      healthhub: {
+        label: 'HealthHub Nutrition Hub',
+        url: 'https://www.healthhub.sg/programmes/nutrition-hub'
+      },
+      nutrigrade: {
+        label: 'Nutri-Grade Drinks',
+        url: 'https://www.healthhub.sg/programmes/nutrition-hub/nutri-grade-a-and-b-drinks'
+      }
+    };
+
+    const foodDatabase = [
+      { name: 'Hainanese Chicken Rice', zh: '海南鸡饭', kcal: 600, portion: '1 plate', category: 'hawker', tags: ['SG', 'rice', 'popular'], source: 'sgfoodid' },
+      { name: 'Roasted Chicken Rice', zh: '烧鸡饭', kcal: 670, portion: '1 plate', category: 'hawker', tags: ['SG', 'rice'], source: 'sgfoodid' },
+      { name: 'Chicken Chop with Rice', zh: '鸡排饭', kcal: 760, portion: '1 plate', category: 'hawker', tags: ['western', 'rice'], source: 'sgfoodid' },
+      { name: 'Chicken Cutlet Rice', zh: '炸鸡排饭', kcal: 830, portion: '1 plate', category: 'hawker', tags: ['fried', 'rice'], source: 'sgfoodid' },
+      { name: 'Char Siew Rice', zh: '叉烧饭', kcal: 690, portion: '1 plate', category: 'hawker', tags: ['rice'], source: 'sgfoodid' },
+      { name: 'Roast Pork Rice', zh: '烧肉饭', kcal: 760, portion: '1 plate', category: 'hawker', tags: ['rice'], source: 'sgfoodid' },
+      { name: 'Duck Rice', zh: '鸭饭', kcal: 700, portion: '1 plate', category: 'hawker', tags: ['rice'], source: 'sgfoodid' },
+      { name: 'Cai Fan 2 veg 1 meat', zh: '杂菜饭 两菜一肉', kcal: 620, portion: '1 plate', category: 'hawker', tags: ['economic rice'], source: 'sgfoodid' },
+      { name: 'Cai Fan 3 veg 1 meat', zh: '杂菜饭 三菜一肉', kcal: 700, portion: '1 plate', category: 'hawker', tags: ['economic rice'], source: 'sgfoodid' },
+      { name: 'Nasi Lemak', zh: '椰浆饭', kcal: 780, portion: '1 set', category: 'hawker', tags: ['malay', 'popular'], source: 'sgfoodid' },
+      { name: 'Nasi Briyani Chicken', zh: '鸡肉印度香饭', kcal: 710, portion: '1 plate', category: 'hawker', tags: ['indian'], source: 'sgfoodid' },
+      { name: 'Mutton Briyani', zh: '羊肉印度香饭', kcal: 760, portion: '1 plate', category: 'hawker', tags: ['indian'], source: 'sgfoodid' },
+      { name: 'Beef Rendang with Rice', zh: '仁当牛肉饭', kcal: 820, portion: '1 plate', category: 'hawker', tags: ['malay', 'beef'], source: 'sgfoodid' },
+      { name: 'Sambal Fish with Rice', zh: '参巴鱼配饭', kcal: 640, portion: '1 plate', category: 'hawker', tags: ['fish'], source: 'sgfoodid' },
+
+      { name: 'Bak Chor Mee', zh: '肉脞面', kcal: 580, portion: '1 bowl', category: 'hawker', tags: ['noodles'], source: 'sgfoodid' },
+      { name: 'Ban Mian', zh: '板面', kcal: 500, portion: '1 bowl', category: 'hawker', tags: ['soup noodles'], source: 'sgfoodid' },
+      { name: 'Fish Ball Noodles (dry)', zh: '鱼圆面（干）', kcal: 520, portion: '1 bowl', category: 'hawker', tags: ['noodles'], source: 'sgfoodid' },
+      { name: 'Fish Ball Noodles (soup)', zh: '鱼圆面（汤）', kcal: 450, portion: '1 bowl', category: 'hawker', tags: ['noodles'], source: 'sgfoodid' },
+      { name: 'Wanton Mee', zh: '云吞面', kcal: 540, portion: '1 bowl', category: 'hawker', tags: ['noodles'], source: 'sgfoodid' },
+      { name: 'Mee Pok Dry', zh: '面薄干', kcal: 560, portion: '1 bowl', category: 'hawker', tags: ['noodles'], source: 'sgfoodid' },
+      { name: 'Mee Kia Soup', zh: '幼面汤', kcal: 430, portion: '1 bowl', category: 'hawker', tags: ['noodles'], source: 'sgfoodid' },
+      { name: 'Mee Soto', zh: '马来鸡丝汤面', kcal: 460, portion: '1 bowl', category: 'hawker', tags: ['malay', 'soup'], source: 'sgfoodid' },
+      { name: 'Mee Siam', zh: '米暹', kcal: 480, portion: '1 plate', category: 'hawker', tags: ['malay'], source: 'sgfoodid' },
+      { name: 'Mee Rebus', zh: '马来卤面', kcal: 560, portion: '1 bowl', category: 'hawker', tags: ['malay'], source: 'sgfoodid' },
+      { name: 'Laksa', zh: '叻沙', kcal: 650, portion: '1 bowl', category: 'hawker', tags: ['coconut', 'spicy'], source: 'sgfoodid' },
+      { name: 'Curry Mee', zh: '咖喱面', kcal: 620, portion: '1 bowl', category: 'hawker', tags: ['curry noodles'], source: 'sgfoodid' },
+      { name: 'Prawn Mee Soup', zh: '虾面（汤）', kcal: 520, portion: '1 bowl', category: 'hawker', tags: ['prawn noodles'], source: 'sgfoodid' },
+      { name: 'Prawn Mee Dry', zh: '虾面（干）', kcal: 590, portion: '1 bowl', category: 'hawker', tags: ['prawn noodles'], source: 'sgfoodid' },
+      { name: 'Lor Mee', zh: '卤面', kcal: 580, portion: '1 bowl', category: 'hawker', tags: ['thick gravy noodles'], source: 'sgfoodid' },
+      { name: 'Kway Chap', zh: '粿汁', kcal: 690, portion: '1 bowl', category: 'hawker', tags: ['braised'], source: 'sgfoodid' },
+      { name: 'Beef Hor Fun', zh: '牛肉河粉', kcal: 690, portion: '1 plate', category: 'hawker', tags: ['beef', 'fried'], source: 'sgfoodid' },
+      { name: 'Char Kway Teow', zh: '炒粿条', kcal: 740, portion: '1 plate', category: 'hawker', tags: ['fried noodles'], source: 'sgfoodid' },
+      { name: 'Hokkien Mee', zh: '福建面', kcal: 680, portion: '1 plate', category: 'hawker', tags: ['fried noodles'], source: 'sgfoodid' },
+      { name: 'Fried Bee Hoon', zh: '炒米粉', kcal: 540, portion: '1 plate', category: 'hawker', tags: ['fried noodles'], source: 'sgfoodid' },
+      { name: 'Hor Fun', zh: '河粉', kcal: 610, portion: '1 plate', category: 'hawker', tags: ['fried noodles'], source: 'sgfoodid' },
+      { name: 'Pho Beef', zh: '越南牛肉河粉', kcal: 470, portion: '1 bowl', category: 'hawker', tags: ['vietnam'], source: 'healthhub' },
+      { name: 'Tom Yum Noodles', zh: '冬阴功面', kcal: 560, portion: '1 bowl', category: 'hawker', tags: ['thai'], source: 'healthhub' },
+      { name: 'Pad Thai', zh: '泰式炒河粉', kcal: 630, portion: '1 plate', category: 'hawker', tags: ['thai'], source: 'healthhub' },
+
+      { name: 'Yong Tau Foo (clear soup)', zh: '酿豆腐清汤', kcal: 420, portion: '1 bowl', category: 'protein', tags: ['lighter', 'protein'], source: 'sgfoodid' },
+      { name: 'Yong Tau Foo (dry)', zh: '酿豆腐干拌', kcal: 500, portion: '1 bowl', category: 'protein', tags: ['protein'], source: 'sgfoodid' },
+      { name: 'Sliced Fish Soup', zh: '鱼片汤', kcal: 320, portion: '1 bowl', category: 'protein', tags: ['lighter', 'fish'], source: 'sgfoodid' },
+      { name: 'Fish Soup with Rice', zh: '鱼汤配饭', kcal: 470, portion: '1 set', category: 'protein', tags: ['fish'], source: 'sgfoodid' },
+      { name: 'Steamed Chicken Breast Salad', zh: '鸡胸沙拉', kcal: 280, portion: '1 bowl', category: 'protein', tags: ['salad', 'high protein'], source: 'healthhub' },
+      { name: 'Tuna Salad', zh: '吞拿鱼沙拉', kcal: 320, portion: '1 bowl', category: 'protein', tags: ['salad', 'high protein'], source: 'healthhub' },
+      { name: 'Boiled Eggs (2)', zh: '水煮蛋 2粒', kcal: 156, portion: '2 eggs', category: 'protein', tags: ['breakfast', 'protein'], source: 'healthhub' },
+
+      { name: 'Roti Prata (plain)', zh: '印度煎饼（原味）', kcal: 190, portion: '1 piece', category: 'breakfast', tags: ['indian'], source: 'sgfoodid' },
+      { name: 'Roti Prata with Egg', zh: '印度煎饼加蛋', kcal: 260, portion: '1 piece', category: 'breakfast', tags: ['indian'], source: 'sgfoodid' },
+      { name: 'Roti Prata with Cheese', zh: '印度煎饼加芝士', kcal: 330, portion: '1 piece', category: 'breakfast', tags: ['indian'], source: 'sgfoodid' },
+      { name: 'Thosai', zh: '多莎', kcal: 230, portion: '1 piece', category: 'breakfast', tags: ['indian'], source: 'sgfoodid' },
+      { name: 'Kaya Toast Set', zh: '咖椰吐司套餐', kcal: 480, portion: '1 set', category: 'breakfast', tags: ['toast'], source: 'sgfoodid' },
+      { name: 'Peanut Butter Toast', zh: '花生吐司', kcal: 300, portion: '1 set', category: 'breakfast', tags: ['toast'], source: 'healthhub' },
+      { name: 'Half-Boiled Eggs (2)', zh: '半熟蛋 2粒', kcal: 150, portion: '2 eggs', category: 'breakfast', tags: ['eggs'], source: 'healthhub' },
+      { name: 'Plain Oatmeal', zh: '原味燕麦', kcal: 180, portion: '1 bowl', category: 'breakfast', tags: ['healthy'], source: 'healthhub' },
+
+      { name: 'Satay (10 sticks)', zh: '沙爹 10串', kcal: 600, portion: '10 sticks', category: 'snack', tags: ['bbq'], source: 'sgfoodid' },
+      { name: 'Satay (5 sticks)', zh: '沙爹 5串', kcal: 300, portion: '5 sticks', category: 'snack', tags: ['bbq'], source: 'sgfoodid' },
+      { name: 'Carrot Cake (black)', zh: '黑炒萝卜糕', kcal: 520, portion: '1 plate', category: 'snack', tags: ['fried'], source: 'sgfoodid' },
+      { name: 'Carrot Cake (white)', zh: '白炒萝卜糕', kcal: 470, portion: '1 plate', category: 'snack', tags: ['fried'], source: 'sgfoodid' },
+      { name: 'Oyster Omelette', zh: '蚝煎', kcal: 710, portion: '1 plate', category: 'snack', tags: ['fried'], source: 'sgfoodid' },
+      { name: 'Popiah', zh: '薄饼', kcal: 210, portion: '1 roll', category: 'snack', tags: ['lighter'], source: 'sgfoodid' },
+      { name: 'Chee Cheong Fun', zh: '猪肠粉', kcal: 320, portion: '1 plate', category: 'snack', tags: ['dim sum'], source: 'sgfoodid' },
+      { name: 'Siew Mai (4 pcs)', zh: '烧卖 4粒', kcal: 180, portion: '4 pieces', category: 'snack', tags: ['dim sum'], source: 'sgfoodid' },
+      { name: 'Har Gow (3 pcs)', zh: '虾饺 3粒', kcal: 150, portion: '3 pieces', category: 'snack', tags: ['dim sum'], source: 'sgfoodid' },
+      { name: 'Char Siew Bao', zh: '叉烧包', kcal: 190, portion: '1 piece', category: 'snack', tags: ['bao'], source: 'sgfoodid' },
+      { name: 'Banh Mi', zh: '越南法棍', kcal: 430, portion: '1 sandwich', category: 'snack', tags: ['vietnam'], source: 'healthhub' },
+      { name: 'Fresh Spring Rolls', zh: '越南春卷', kcal: 110, portion: '1 roll', category: 'snack', tags: ['lighter'], source: 'healthhub' },
+      { name: 'Chicken Samosa', zh: '咖喱角（鸡）', kcal: 170, portion: '1 piece', category: 'snack', tags: ['indian'], source: 'healthhub' },
+      { name: 'Curry Puff', zh: '咖喱角', kcal: 230, portion: '1 piece', category: 'snack', tags: ['fried'], source: 'sgfoodid' },
+      { name: 'Otah', zh: '乌打', kcal: 90, portion: '1 piece', category: 'snack', tags: ['fish'], source: 'sgfoodid' },
+
+      { name: 'Teh Tarik', zh: '拉茶', kcal: 180, portion: '1 cup', category: 'drink', tags: ['sweet drink'], source: 'nutrigrade' },
+      { name: 'Teh O', zh: '红茶（无奶）', kcal: 25, portion: '1 cup', category: 'drink', tags: ['tea'], source: 'nutrigrade' },
+      { name: 'Teh C', zh: '淡奶茶', kcal: 85, portion: '1 cup', category: 'drink', tags: ['tea'], source: 'nutrigrade' },
+      { name: 'Teh Peng', zh: '冰红茶', kcal: 110, portion: '1 cup', category: 'drink', tags: ['tea'], source: 'nutrigrade' },
+      { name: 'Kopi O', zh: '黑咖啡', kcal: 30, portion: '1 cup', category: 'drink', tags: ['coffee'], source: 'nutrigrade' },
+      { name: 'Kopi C', zh: '淡奶咖啡', kcal: 90, portion: '1 cup', category: 'drink', tags: ['coffee'], source: 'nutrigrade' },
+      { name: 'Kopi Peng', zh: '冰咖啡', kcal: 120, portion: '1 cup', category: 'drink', tags: ['coffee'], source: 'nutrigrade' },
+      { name: 'Bandung', zh: '万隆玫瑰奶', kcal: 220, portion: '1 cup', category: 'drink', tags: ['sweet drink'], source: 'nutrigrade' },
+      { name: 'Milo', zh: '美禄', kcal: 160, portion: '1 cup', category: 'drink', tags: ['sweet drink'], source: 'nutrigrade' },
+      { name: 'Iced Milo', zh: '冰美禄', kcal: 220, portion: '1 cup', category: 'drink', tags: ['sweet drink'], source: 'nutrigrade' },
+      { name: 'Soy Milk', zh: '豆奶', kcal: 130, portion: '1 cup', category: 'drink', tags: ['soy'], source: 'nutrigrade' },
+      { name: 'Sugarcane Juice', zh: '甘蔗汁', kcal: 140, portion: '1 cup', category: 'drink', tags: ['sweet drink'], source: 'nutrigrade' },
+      { name: 'Barley Drink', zh: '薏米水', kcal: 110, portion: '1 cup', category: 'drink', tags: ['drink'], source: 'nutrigrade' },
+      { name: 'Lime Juice', zh: '酸柑汁', kcal: 95, portion: '1 cup', category: 'drink', tags: ['sweet drink'], source: 'nutrigrade' },
+      { name: 'Coconut Water', zh: '椰子水', kcal: 60, portion: '1 cup', category: 'drink', tags: ['drink'], source: 'nutrigrade' },
+
+      { name: 'Cendol', zh: '煎蕊', kcal: 340, portion: '1 bowl', category: 'dessert', tags: ['dessert'], source: 'sgfoodid' },
+      { name: 'Ice Kacang', zh: '红豆冰', kcal: 300, portion: '1 bowl', category: 'dessert', tags: ['dessert'], source: 'sgfoodid' },
+      { name: 'Chendol Durian', zh: '榴莲煎蕊', kcal: 450, portion: '1 bowl', category: 'dessert', tags: ['dessert'], source: 'sgfoodid' },
+      { name: 'Muah Chee', zh: '麻糍', kcal: 250, portion: '1 serving', category: 'dessert', tags: ['dessert'], source: 'sgfoodid' },
+      { name: 'Putu Piring', zh: '椰糖蒸糕', kcal: 120, portion: '1 piece', category: 'dessert', tags: ['dessert'], source: 'sgfoodid' },
+      { name: 'Tau Suan', zh: '豆爽', kcal: 220, portion: '1 bowl', category: 'dessert', tags: ['dessert'], source: 'sgfoodid' },
+      { name: 'Cheng Tng', zh: '清汤', kcal: 180, portion: '1 bowl', category: 'dessert', tags: ['dessert'], source: 'sgfoodid' },
+      { name: 'Mango Sticky Rice', zh: '芒果糯米饭', kcal: 420, portion: '1 serving', category: 'dessert', tags: ['thai'], source: 'healthhub' },
+      { name: 'Pandan Chiffon Cake', zh: '班兰戚风蛋糕', kcal: 250, portion: '1 slice', category: 'dessert', tags: ['cake'], source: 'healthhub' }
+    ];
+
+    const state = {
+      activePerson: 'personA',
+      people: {
+        personA: { name: '我', profile: {}, logs: {}, waterLog: {}, stepLog: {} },
+        personB: { name: '对象B', profile: {}, logs: {}, waterLog: {}, stepLog: {} }
+      },
+      foodLibraryOpen: false,
+      lastMatchedFood: null
+    };
+
+    function todayKey() {
+      return new Date().toISOString().slice(0, 10);
+    }
+
+    function currentPerson() { return state.people[state.activePerson]; }
+    function currentProfile() { return currentPerson().profile || {}; }
+    function todayLog() { return currentPerson().logs[todayKey()] || []; }
+    function setTodayLog(logs) { currentPerson().logs[todayKey()] = logs; }
+    function currentWater() { return currentPerson().waterLog[todayKey()] || 0; }
+    function setCurrentWater(value) { currentPerson().waterLog[todayKey()] = value; }
+    function currentSteps() { return currentPerson().stepLog[todayKey()] || 0; }
+    function setCurrentSteps(value) { currentPerson().stepLog[todayKey()] = value; }
+
+    function normalizeText(text) {
+      return String(text || '')
+        .toLowerCase()
+        .trim()
+        .replace(/\s+/g, ' ')
+        .replace(/[（）()\-_/.,，。]/g, '');
+    }
+
+    function getDisplayName(personKey) {
+      const person = state.people[personKey];
+      return (person.profile && person.profile.displayName) || person.name || (personKey === 'personA' ? '我' : '对象B');
+    }
+
+    function loadStorage() {
+      const raw = localStorage.getItem('sgHealthDashboardData');
+      if (!raw) return;
+      try {
+        const data = JSON.parse(raw);
+        state.activePerson = data.activePerson || 'personA';
+        state.foodLibraryOpen = !!data.foodLibraryOpen;
+        if (data.people) {
+          state.people.personA = data.people.personA || state.people.personA;
+          state.people.personB = data.people.personB || state.people.personB;
+        }
+      } catch (e) {
+        console.error(e);
+      }
+    }
+
+    function saveStorage() {
+      localStorage.setItem('sgHealthDashboardData', JSON.stringify({
+        activePerson: state.activePerson,
+        foodLibraryOpen: state.foodLibraryOpen,
+        people: state.people
+      }));
+    }
+
+    function switchPerson(personKey) {
+      state.activePerson = personKey;
+      saveStorage();
+      renderAll();
+    }
+
+    function saveProfile() {
+      const current = currentPerson();
+      const newName = document.getElementById('displayName').value.trim() || (state.activePerson === 'personA' ? '我' : '对象B');
+
+      current.name = newName;
+      current.profile = {
+        displayName: newName,
+        age: Number(document.getElementById('age').value || 0),
+        gender: document.getElementById('gender').value,
+        activity: Number(document.getElementById('activity').value || 1.55),
+        height: Number(document.getElementById('height').value || 0),
+        weight: Number(document.getElementById('weight').value || 0),
+        goalWeight: Number(document.getElementById('goalWeight').value || 0),
+        goalMode: document.getElementById('goalMode').value,
+        stepGoal: Number(document.getElementById('stepGoal').value || 0),
+        waterGoal: Number(document.getElementById('waterGoal').value || 0)
+      };
+      saveStorage();
+      renderAll();
+    }
+
+    function calcMetrics() {
+      const p = currentProfile();
+      if (!p.height || !p.weight || !p.age) return null;
+      const bmi = p.weight / Math.pow(p.height / 100, 2);
+      let bmr = 10 * p.weight + 6.25 * p.height - 5 * p.age;
+      bmr += p.gender === 'male' ? 5 : -161;
+      const tdee = bmr * (p.activity || 1.55);
+      let adjustment = 0;
+      const rateMap = { gentle: 250, standard: 400, aggressive: 600 };
+      const weeklyMap = { gentle: 0.2, standard: 0.4, aggressive: 0.6 };
+      const base = rateMap[p.goalMode] || 400;
+      let weeksText = '维持体重模式';
+      if (p.goalWeight && p.weight && p.goalWeight !== p.weight) {
+        const diff = p.goalWeight - p.weight;
+        adjustment = diff < 0 ? -base : base;
+        const gap = Math.abs(p.weight - p.goalWeight);
+        const weeks = Math.ceil(gap / (weeklyMap[p.goalMode] || 0.4));
+        weeksText = `预计约 ${weeks} 周`;
+      }
+      return {
+        bmi,
+        bmr: Math.round(bmr),
+        tdee: Math.round(tdee),
+        targetCalories: Math.max(1200, Math.round(tdee + adjustment)),
+        weeksText
+      };
+    }
+
+    function bmiText(bmi) {
+      if (bmi < 18.5) return '偏瘦';
+      if (bmi < 23) return '正常';
+      if (bmi < 27.5) return '超重';
+      return '肥胖风险较高';
+    }
+
+    function consumedCalories(personKey = state.activePerson) {
+      const person = state.people[personKey];
+      const logs = (person.logs && person.logs[todayKey()]) || [];
+      return logs.reduce((sum, item) => sum + Number(item.kcal || 0), 0);
+    }
+
+    function findBestFoodMatch(keyword) {
+      const normalizedKeyword = normalizeText(keyword);
+      if (!normalizedKeyword) return null;
+
+      const exact = foodDatabase.find(item =>
+        normalizeText(item.zh) === normalizedKeyword ||
+        normalizeText(item.name) === normalizedKeyword
+      );
+      if (exact) return exact;
+
+      const startsWithMatches = foodDatabase.filter(item =>
+        normalizeText(item.zh).startsWith(normalizedKeyword) ||
+        normalizeText(item.name).startsWith(normalizedKeyword)
+      );
+      if (startsWithMatches.length === 1) return startsWithMatches[0];
+
+      const includesMatches = foodDatabase.filter(item =>
+        normalizeText(item.zh).includes(normalizedKeyword) ||
+        normalizeText(item.name).includes(normalizedKeyword) ||
+        (item.tags || []).some(tag => normalizeText(tag).includes(normalizedKeyword))
+      );
+
+      if (includesMatches.length === 1) return includesMatches[0];
+      if (includesMatches.length > 1) {
+        includesMatches.sort((a, b) => a.kcal - b.kcal);
+        return includesMatches[0];
+      }
+
+      return null;
+    }
+
+    function handleFoodNameInput() {
+      const name = document.getElementById('manualFoodName').value.trim();
+      const infoBox = document.getElementById('foodMatchInfo');
+      const kcalInput = document.getElementById('manualCalories');
+      const match = findBestFoodMatch(name);
+      state.lastMatchedFood = match || null;
+
+      if (!name) {
+        infoBox.innerHTML = '暂未匹配到食物库。你也可以手动输入热量。';
+        return;
+      }
+
+      if (match) {
+        kcalInput.value = match.kcal;
+        const source = SOURCE_LINKS[match.source] || SOURCE_LINKS.sgfoodid;
+        infoBox.innerHTML = `
+          已匹配：<strong>${match.zh}</strong> / ${match.name}<br>
+          参考份量：${match.portion} ｜ 自动带出热量：<strong>${match.kcal} kcal</strong><br>
+          参考来源：<a href="${source.url}" target="_blank" rel="noopener noreferrer">${source.label}</a>
+        `;
+      } else {
+        infoBox.innerHTML = '暂未匹配到食物库。你也可以手动输入热量，或展开下方食物库搜索。';
+      }
+    }
+
+    function addManualFood() {
+      const name = document.getElementById('manualFoodName').value.trim();
+      const kcal = Number(document.getElementById('manualCalories').value || 0);
+      if (!name || kcal <= 0) {
+        alert('请输入食物名称和有效热量。');
+        return;
+      }
+
+      const logs = todayLog();
+      logs.unshift({
+        name,
+        kcal,
+        time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+      });
+
+      setTodayLog(logs);
+      document.getElementById('manualFoodName').value = '';
+      document.getElementById('manualCalories').value = '';
+      document.getElementById('foodMatchInfo').innerHTML = '暂未匹配到食物库。你也可以手动输入热量。';
+      state.lastMatchedFood = null;
+      saveStorage();
+      renderAll();
+    }
+
+    function addFoodFromDB(name, kcal) {
+      const logs = todayLog();
+      logs.unshift({
+        name,
+        kcal,
+        time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+      });
+      setTodayLog(logs);
+      saveStorage();
+      renderAll();
+    }
+
+    function removeLog(index) {
+      const logs = todayLog();
+      logs.splice(index, 1);
+      setTodayLog(logs);
+      saveStorage();
+      renderAll();
+    }
+
+    function clearTodayLog() {
+      if (!confirm('确定清空当前对象今天的饮食记录吗？')) return;
+      setTodayLog([]);
+      saveStorage();
+      renderAll();
+    }
+
+    function addWater(amount) {
+      setCurrentWater(currentWater() + amount);
+      saveStorage();
+      renderAll();
+    }
+
+    function setStepsPrompt() {
+      const value = prompt('请输入今天步数', currentSteps() || 0);
+      if (value === null) return;
+      const num = Number(value);
+      if (Number.isNaN(num) || num < 0) {
+        alert('请输入有效数字。');
+        return;
+      }
+      setCurrentSteps(num);
+      saveStorage();
+      renderAll();
+    }
+
+    function toggleFoodLibrary() {
+      state.foodLibraryOpen = !state.foodLibraryOpen;
+      saveStorage();
+      renderFoodVisibility();
+    }
+
+    function renderFoodVisibility() {
+      const panel = document.getElementById('foodPanel');
+      const btn = document.getElementById('toggleFoodBtn');
+      if (state.foodLibraryOpen) {
+        panel.classList.remove('hidden');
+        btn.textContent = '隐藏食物库';
+      } else {
+        panel.classList.add('hidden');
+        btn.textContent = '展开食物库';
+      }
+    }
+
+    function populateFoodSuggestions() {
+      const datalist = document.getElementById('foodSuggestions');
+      datalist.innerHTML = foodDatabase.map(item => `
+        <option value="${item.zh}">${item.name} - ${item.kcal} kcal</option>
+        <option value="${item.name}">${item.zh} - ${item.kcal} kcal</option>
+      `).join('');
+    }
+
+    function renderFoods() {
+      const keyword = document.getElementById('foodSearch').value.trim().toLowerCase();
+      const category = document.getElementById('foodCategory').value;
+      const sort = document.getElementById('foodSort').value;
+
+      let list = [...foodDatabase].filter(item => {
+        const hitKeyword = !keyword || `${item.name} ${item.zh} ${(item.tags || []).join(' ')}`
+          .toLowerCase()
+          .includes(keyword);
+        const hitCategory = category === 'all' || item.category === category;
+        return hitKeyword && hitCategory;
+      });
+
+      if (sort === 'low') list.sort((a, b) => a.kcal - b.kcal);
+      if (sort === 'high') list.sort((a, b) => b.kcal - a.kcal);
+
+      document.getElementById('foodList').innerHTML = list.map(item => {
+        const source = SOURCE_LINKS[item.source] || SOURCE_LINKS.sgfoodid;
+        return `
+          <div class="food-item">
+            <h4>${item.zh} <span class="muted">/ ${item.name}</span></h4>
+            <div class="food-meta">
+              参考份量：${item.portion}<br>
+              热量：<b>${item.kcal} kcal</b><br>
+              来源：<a href="${source.url}" target="_blank" rel="noopener noreferrer">${source.label}</a>
+            </div>
+            <div>${(item.tags || []).map(tag => `<span class="pill">${tag}</span>`).join('')}</div>
+            <div style="margin-top:10px;">
+              <button onclick="addFoodFromDB(${JSON.stringify(item.zh)}, ${item.kcal})">加入当前对象记录</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderTodayLog() {
+      const wrap = document.getElementById('todayLog');
+      const logs = todayLog();
+      if (!logs.length) {
+        wrap.innerHTML = '<div class="helper">今天还没有记录，先手动输入，或展开食物库选择。</div>';
+        return;
+      }
+      wrap.innerHTML = logs.map((item, index) => `
+        <div class="log-item">
+          <div class="log-main">
+            <div><b>${item.name}</b></div>
+            <div class="small muted">${item.time || ''}</div>
+          </div>
+          <div><b>${item.kcal} kcal</b></div>
+          <div style="width:80px;"><button class="btn-danger" onclick="removeLog(${index})">删除</button></div>
+        </div>
+      `).join('');
+    }
+
+    function renderMetrics(metrics) {
+      document.getElementById('bmiValue').textContent = metrics ? metrics.bmi.toFixed(1) : '--';
+      document.getElementById('bmiLabel').textContent = metrics ? bmiText(metrics.bmi) : '待计算';
+      document.getElementById('bmrValue').textContent = metrics ? metrics.bmr : '--';
+      document.getElementById('tdeeValue').textContent = metrics ? metrics.tdee : '--';
+      document.getElementById('targetCalories').textContent = metrics ? metrics.targetCalories : '--';
+      document.getElementById('goalTimeline').textContent = metrics ? metrics.weeksText : '待计算';
+    }
+
+    function renderCalorieArea(metrics) {
+      const consumed = consumedCalories();
+      const target = metrics ? metrics.targetCalories : 0;
+      const remaining = Math.round(target - consumed);
+      document.getElementById('consumedCalories').textContent = consumed;
+      document.getElementById('remainingCalories').textContent = metrics ? remaining : 0;
+      document.getElementById('calorieProgressText').textContent = `${consumed} / ${target || 0} kcal`;
+      document.getElementById('calorieProgress').style.width = target ? `${Math.min((consumed / target) * 100, 100)}%` : '0%';
+
+      const status = document.getElementById('calorieStatus');
+      if (!metrics) {
+        status.className = 'status warn';
+        status.textContent = '请先填写当前对象的个人资料。';
+      } else if (consumed === 0) {
+        status.className = 'status warn';
+        status.textContent = '还没有今日饮食记录。';
+      } else if (consumed <= target) {
+        status.className = 'status good';
+        status.textContent = `今天仍在目标内，目前还剩 ${remaining} kcal。`;
+      } else {
+        status.className = 'status bad';
+        status.textContent = `今天已超出目标 ${Math.abs(remaining)} kcal。`;
+      }
+    }
+
+    function renderTrackers() {
+      const profile = currentProfile();
+      document.getElementById('stepsValue').textContent = currentSteps() || 0;
+      document.getElementById('stepsHint').textContent = profile.stepGoal ? `目标 ${profile.stepGoal}` : '目标未设定';
+      document.getElementById('waterValue').textContent = currentWater() || 0;
+      document.getElementById('waterHint').textContent = profile.waterGoal ? `目标 ${profile.waterGoal} ml` : 'ml';
+    }
+
+    function renderDashboard(metrics) {
+      const consumed = consumedCalories();
+      const target = metrics ? metrics.targetCalories : null;
+      const remaining = metrics ? Math.round(target - consumed) : null;
+      const p = currentProfile();
+
+      let progressText = '--';
+      if (p.weight && p.goalWeight && p.weight !== p.goalWeight) progressText = '进行中';
+      if (p.weight && p.goalWeight && p.weight === p.goalWeight) progressText = '已达到';
+
+      document.getElementById('dashPersonName').textContent = getDisplayName(state.activePerson);
+      document.getElementById('dashConsumed').textContent = consumed;
+      document.getElementById('dashTarget').textContent = target ?? '--';
+      document.getElementById('dashRemaining').textContent = remaining ?? '--';
+      document.getElementById('dashGoalProgress').textContent = progressText;
+
+      document.getElementById('compareATitle').textContent = getDisplayName('personA');
+      document.getElementById('compareBTitle').textContent = getDisplayName('personB');
+      document.getElementById('compareAConsumed').textContent = consumedCalories('personA');
+      document.getElementById('compareBConsumed').textContent = consumedCalories('personB');
+      document.getElementById('compareAText').textContent = `今日摄取 ${consumedCalories('personA')} kcal`;
+      document.getElementById('compareBText').textContent = `今日摄取 ${consumedCalories('personB')} kcal`;
+
+      const status = document.getElementById('dashboardStatus');
+      if (!metrics) {
+        status.className = 'status warn';
+        status.textContent = '请先填写当前对象资料，Dashboard 才能完整计算。';
+      } else if (remaining >= 0) {
+        status.className = 'status good';
+        status.textContent = `${getDisplayName(state.activePerson)} 今天热量仍在计划内。维持热量约 ${metrics.tdee} kcal，目标热量约 ${metrics.targetCalories} kcal。`;
+      } else {
+        status.className = 'status bad';
+        status.textContent = `${getDisplayName(state.activePerson)} 今天已超过目标 ${Math.abs(remaining)} kcal。`;
+      }
+    }
+
+    function renderInputs() {
+      const p = currentProfile();
+      ['age', 'height', 'weight', 'goalWeight', 'stepGoal', 'waterGoal'].forEach(id => {
+        document.getElementById(id).value = p[id] ?? '';
+      });
+
+      document.getElementById('displayName').value = p.displayName ?? currentPerson().name ?? '';
+      document.getElementById('editingPersonLabel').textContent = getDisplayName(state.activePerson);
+      document.getElementById('recordingPersonLabel').textContent = getDisplayName(state.activePerson);
+      document.getElementById('logPersonLabel').textContent = getDisplayName(state.activePerson);
+
+      document.getElementById('personBtnA').textContent = getDisplayName('personA');
+      document.getElementById('personBtnB').textContent = getDisplayName('personB');
+      document.getElementById('personBtnA').className = state.activePerson === 'personA' ? '' : 'btn-secondary';
+      document.getElementById('personBtnB').className = state.activePerson === 'personB' ? '' : 'btn-secondary';
+
+      if (p.gender) document.getElementById('gender').value = p.gender;
+      if (p.activity) document.getElementById('activity').value = String(p.activity);
+      if (p.goalMode) document.getElementById('goalMode').value = p.goalMode;
+    }
+
+    function showAppleHealthInfo() {
+      alert('说明：纯 HTML 网页无法直接同步 Apple Health。若要真正读取步数、体重、活动数据，需要改成 iPhone 原生 App，并通过 HealthKit 申请权限。这个双人网页版目前更适合先接 Firebase 做共享同步。');
+    }
+
+    function loadSample() {
+      state.people.personA.name = 'Junteng';
+      state.people.personA.profile = {
+        displayName: 'Junteng',
+        age: 27, gender: 'male', activity: 1.55, height: 175, weight: 78, goalWeight: 70,
+        goalMode: 'standard', stepGoal: 8000, waterGoal: 2500
+      };
+      state.people.personA.logs[todayKey()] = [
+        { name: '海南鸡饭', kcal: 600, time: '12:30' },
+        { name: 'Kopi C', kcal: 90, time: '15:10' }
+      ];
+      state.people.personA.waterLog[todayKey()] = 1000;
+      state.people.personA.stepLog[todayKey()] = 5200;
+
+      state.people.personB.name = 'Hui Teng';
+      state.people.personB.profile = {
+        displayName: 'Hui Teng',
+        age: 25, gender: 'female', activity: 1.375, height: 160, weight: 52, goalWeight: 49,
+        goalMode: 'standard', stepGoal: 7000, waterGoal: 2200
+      };
+      state.people.personB.logs[todayKey()] = [
+        { name: '杂菜饭', kcal: 620, time: '12:20' },
+        { name: '薏米水', kcal: 110, time: '15:30' }
+      ];
+      state.people.personB.waterLog[todayKey()] = 1200;
+      state.people.personB.stepLog[todayKey()] = 6100;
+
+      state.activePerson = 'personA';
+      saveStorage();
+      renderAll();
+    }
+
+    function renderAll() {
+      populateFoodSuggestions();
+      renderInputs();
+      const metrics = calcMetrics();
+      renderMetrics(metrics);
+      renderCalorieArea(metrics);
+      renderTrackers();
+      renderDashboard(metrics);
+      renderTodayLog();
+      renderFoods();
+      renderFoodVisibility();
+    }
+
+    loadStorage();
+    renderAll();
+  </script>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/12.0.0/firebase-app.js";
+    import { getStorage, ref, uploadBytes, getDownloadURL } from "https://www.gstatic.com/firebasejs/12.0.0/firebase-storage.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyAFCwFg8Hl9u4LxstPtYIR24pNyNto_x3U",
+      authDomain: "diet-app-d5ab8.firebaseapp.com",
+      projectId: "diet-app-d5ab8",
+      storageBucket: "diet-app-d5ab8.firebasestorage.app",
+      messagingSenderId: "510486255228",
+      appId: "1:510486255228:web:b13a635963f4856d5e9bf9"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const storage = getStorage(app);
+
+    const fileInput = document.getElementById("fileInput");
+    const uploadBtn = document.getElementById("uploadBtn");
+    const result = document.getElementById("result");
+    const uploadStatus = document.getElementById("uploadStatus");
+    const uploadPreviewBox = document.getElementById("uploadPreviewBox");
+    const uploadedImagePreview = document.getElementById("uploadedImagePreview");
+    const uploadFolderInput = document.getElementById("uploadFolder");
+
+    uploadBtn.addEventListener("click", async () => {
+      const file = fileInput.files[0];
+
+      if (!file) {
+        uploadStatus.className = "status warn";
+        uploadStatus.textContent = "请先选择图片。";
+        return;
+      }
+
+      try {
+        uploadStatus.className = "status warn";
+        uploadStatus.textContent = "正在上传到 Firebase Storage...";
+
+        const folder = (uploadFolderInput.value || "").trim().replace(/^\/+|\/+$/g, "");
+        const finalFolder = folder ? `uploads/${folder}` : "uploads";
+        const safeName = file.name.replace(/\s+/g, "_");
+        const filePath = `${finalFolder}/${Date.now()}_${safeName}`;
+
+        const fileRef = ref(storage, filePath);
+        await uploadBytes(fileRef, file);
+        const url = await getDownloadURL(fileRef);
+
+        result.innerHTML = `
+          上传成功。<br>
+          路径：<span class="small">${filePath}</span><br>
+          <a class="upload-result-link" href="${url}" target="_blank" rel="noopener noreferrer">点击打开图片链接</a>
+        `;
+        uploadedImagePreview.src = url;
+        uploadPreviewBox.style.display = "block";
+
+        uploadStatus.className = "status good";
+        uploadStatus.textContent = "上传成功，图片已存入 Firebase Storage。";
+      } catch (error) {
+        console.error(error);
+        uploadStatus.className = "status bad";
+        uploadStatus.textContent = "上传失败：" + error.message;
+        result.textContent = "";
+        uploadedImagePreview.removeAttribute("src");
+        uploadPreviewBox.style.display = "none";
+      }
+    });
+  </script>
+</body>
+</html>
